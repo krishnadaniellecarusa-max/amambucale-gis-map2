@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brgy. Amambucale – GIS Mapping System</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="nav-seal">🗺️</div>
+    <div>
+      <div class="nav-title">BRGY. AMAMBUCALE GIS MAP</div>
+      <div class="nav-sub">Marabut, Samar &nbsp;·&nbsp; Eastern Visayas (Region VIII)</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="navClick(this,'home')">🏠 Home</button>
+    <button class="nav-btn" onclick="navClick(this,'map')">🗺 Map</button>
+    <button class="nav-btn" onclick="navClick(this,'about')">ℹ About</button>
+    <button class="nav-btn" onclick="navClick(this,'contact')">✉ Contact</button>
+  </div>
+  <div class="nav-live"><div class="nav-live-dot"></div>LIVE</div>
+  <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn" title="Toggle light/dark mode">
+    <span class="tt-icon" id="tt-icon">🌙</span>
+    <div class="tt-track"><div class="tt-thumb"></div></div>
+    <span id="tt-label">Dark</span>
+  </button>
+</nav>
+
+<div class="app">
+
+  <!-- LEFT -->
+  <div class="sidebar-left">
+    <div class="sb-scroll">
+
+      <div class="sec-title">Search Location</div>
+      <div class="sw">
+        <svg class="sw-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="sinput" placeholder="Search building or place…" autocomplete="off">
+        <div id="sr"></div>
+      </div>
+
+      <div class="sec-title">Overview</div>
+      <div class="mini-stats">
+        <div class="ms-card"><div class="ms-num">12</div><div class="ms-lbl">Locations</div></div>
+        <div class="ms-card"><div class="ms-num">8</div><div class="ms-lbl">Categories</div></div>
+        <div class="ms-card"><div class="ms-num">584</div><div class="ms-lbl">Population</div></div>
+        <div class="ms-card"><div class="ms-num">3</div><div class="ms-lbl">Puroks</div></div>
+      </div>
+
+      <div class="sec-title">Layers</div>
+      <div class="layer-list" id="ll"></div>
+
+      <div class="sec-title">Legend</div>
+      <div id="leg"></div>
+
+      <div class="sec-title">Routes</div>
+      <div class="route-list" id="route-list"></div>
+
+    </div>
+  </div>
+
+  <!-- MAP -->
+  <div class="map-wrap">
+    <div class="map-label">📍 Brgy. Amambucale, Marabut, Samar</div>
+    <div id="map"></div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="sidebar-right">
+
+    <div class="brgy-hd">
+      <div class="brgy-seal">🏡</div>
+      <div>
+        <div class="brgy-name">BRGY. AMAMBUCALE</div>
+        <div class="brgy-loc">Marabut, Samar &nbsp;·&nbsp; Region VIII</div>
+      </div>
+    </div>
+
+    <div class="info-panel" id="ipanel">
+      <div class="ph" id="iph">
+        <div class="phi">📍</div>
+        <p>Click any marker on the map to view location details here.</p>
+      </div>
+      <div class="ic" id="icard">
+        <div class="ic-head">
+          <div class="ic-cat" id="icat"></div>
+          <div class="ic-close" onclick="closeInfo()">✕</div>
+        </div>
+        <div class="ic-img" id="iimg"></div>
+        <div class="ic-name" id="iname"></div>
+        <div class="ic-purok" id="ipurok"></div>
+        <div class="ic-desc" id="idesc"></div>
+        <div class="ic-tags" id="itags"></div>
+      </div>
+
+      <!-- Route active card -->
+      <div class="route-active-card" id="rac">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <div class="rac-label">🛣️ Active Route</div>
+          <span class="rac-close" onclick="clearRoute()">✕ Clear</span>
+        </div>
+        <div class="rac-name" id="rac-name"></div>
+        <div style="font-size:10px;color:var(--text-dim);margin-bottom:8px;" id="rac-dist"></div>
+        <div class="rac-stops" id="rac-stops"></div>
+      </div>
+
+    </div>
+
+    <div class="cam-info">
+      <div class="cam-title">Barangay Information</div>
+      <div class="cam-text">
+        Interactive GIS map of <strong>Brgy. Amambucale</strong>, Marabut, Samar. Click any marker for details.<br><br>Population: <strong>584</strong> (est. 2024 Census) &nbsp;·&nbsp; 3 Puroks
+      </div>
+    </div>
+
+    <div class="feat-section">
+      <div class="feat-title">Features</div>
+      <div class="fr" id="f-map" onclick="doFeat('map')"><div class="fdot"></div><span class="fn">Interactive Campus Map</span></div>
+      <div class="fr" id="f-search" onclick="doFeat('search')"><div class="fdot"></div><span class="fn">Search Location</span></div>
+      <div class="fr" id="f-layer" onclick="doFeat('layer')"><div class="fdot"></div><span class="fn">Layer Control</span></div>
+      <div class="fr" id="f-marker" onclick="doFeat('marker')"><div class="fdot"></div><span class="fn">Clickable Markers</span></div>
+      <div class="fr" id="f-popup" onclick="doFeat('popup')"><div class="fdot"></div><span class="fn">Information Pop-up</span></div>
+      <div class="fr" id="f-legend" onclick="doFeat('legend')"><div class="fdot"></div><span class="fn">Legend</span></div>
+      <div class="fr" id="f-resp" onclick="doFeat('resp')"><div class="fdot"></div><span class="fn">Responsive Design</span></div>
+      <div class="fr" id="f-routes" onclick="doFeat('routes')"><div class="fdot"></div><span class="fn">Route Navigation</span></div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <span>Brgy. Amambucale &nbsp;|&nbsp; GIS Interactive Mapping System &nbsp;|&nbsp; Marabut, Samar</span>
+  <span>© 2025 &nbsp;|&nbsp; Leaflet + OpenStreetMap</span>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
